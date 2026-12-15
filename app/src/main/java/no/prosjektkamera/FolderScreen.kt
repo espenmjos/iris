@@ -24,6 +24,7 @@ import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyGridItemInfo
 import androidx.compose.ui.graphics.GraphicsLayerScope
 import kotlin.math.ceil
+import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.CoroutineScope
@@ -783,12 +784,15 @@ class GridZoom(
         private set
     private var settle: Job? = null
 
+    private var startColumns = 3
+
     /** True while folder rows / header are on screen above the photos. */
     private var pinnedToPhotoTop = false
 
     fun onPinch(centroid: Offset, factor: Float) {
         settle?.cancel()
         if (scale == 1f) {
+            startColumns = columns
             // If folders or the header are visible, grow and shrink the photos from the top of the
             // photo area so they never slide over the folder rows.
             val info = grid.layoutInfo
@@ -798,7 +802,9 @@ class GridZoom(
             pivot = if (pinnedToPhotoTop) Offset(centroid.x, (firstPhoto!!.offset.y + top).toFloat()) else centroid
         }
         // A little give beyond the smallest/largest grid, so the ends feel soft rather than stuck.
-        scale = (scale * factor).coerceIn(columns / 7f * 0.85f, columns / 1f * 1.15f)
+        // Damped: the grid follows the fingers at about half their movement, so it takes a
+        // deliberate pinch to change size.
+        scale = (scale * factor.pow(PINCH_DAMPING)).coerceIn(columns / 7f * 0.85f, columns / 1f * 1.15f)
         // While pinching, use the densest grid that still covers the screen at this size
         // (drawn at scale >= 1), so there's never an empty margin under the fingers.
         switchTo(ceil(columns / scale - 0.001f).toInt())
@@ -806,7 +812,10 @@ class GridZoom(
 
     /** Releasing settles on the nearest grid size and eases back to its natural size. */
     fun onPinchEnd() {
-        switchTo((columns / scale).roundToInt())
+        // Only change size if the pinch got about two thirds of the way to the next one;
+        // otherwise glide back to where it started.
+        val visual = columns / scale
+        switchTo((startColumns + (visual - startColumns) * RELEASE_BIAS).roundToInt())
         animateScaleTo(1f)
     }
 
@@ -864,7 +873,7 @@ class GridZoom(
     private fun animateScaleTo(to: Float) {
         settle?.cancel()
         settle = scope.launch {
-            animate(scale, to, animationSpec = spring(dampingRatio = 0.9f, stiffness = 380f)) { v, _ -> scale = v }
+            animate(scale, to, animationSpec = spring(dampingRatio = 0.95f, stiffness = 220f)) { v, _ -> scale = v }
         }
     }
 }
@@ -903,5 +912,10 @@ private fun Modifier.gridZoom(zoom: GridZoom): Modifier =
             if (pinching) zoom.onPinchEnd()
         }
     }
+
+/** Grid scale follows finger spread to this power (1 = exactly with the fingers). */
+private const val PINCH_DAMPING = 0.55f
+/** 0.77 means a release must be ~65 % of the way to the next size to switch (0.5 / 0.77). */
+private const val RELEASE_BIAS = 0.77f
 
 private val LazyGridItemInfo.isPhoto get() = (key as? String)?.startsWith("f:") == true

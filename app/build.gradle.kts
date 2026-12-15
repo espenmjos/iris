@@ -14,8 +14,8 @@ android {
         applicationId = "no.prosjektkamera"
         minSdk = 26
         targetSdk = 34
-        versionCode = 13
-        versionName = "1.5.0"
+        versionCode = 14
+        versionName = "1.5.1"
     }
 
     // Release signing key lives outside the repo. Point ONSITE_SIGNING at a properties
