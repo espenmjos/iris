@@ -15,6 +15,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -79,6 +80,18 @@ class MainActivity : ComponentActivity() {
 
                 val folder = Doc(folderPath, true)
 
+                // Scroll position per folder, kept here so it survives opening a photo,
+                // the camera etc. (FolderScreen leaves composition meanwhile) and going
+                // back up to a parent folder.
+                val gridStates = remember { mutableMapOf<String, LazyGridState>() }
+                fun openFolder(target: Doc) {
+                    // Going deeper starts at the top; going back up keeps where you were.
+                    val isAncestor = target.isRoot || folder.path == target.path ||
+                        folder.path.startsWith(target.path + "/")
+                    if (!isAncestor) gridStates.remove(target.path)
+                    folderPath = target.path
+                }
+
                 when {
                     trash -> {
                         BackHandler { trash = false }
@@ -113,7 +126,8 @@ class MainActivity : ComponentActivity() {
                         FolderScreen(
                             store = store,
                             folder = folder,
-                            onOpenFolder = { folderPath = it.path },
+                            gridState = gridStates.getOrPut(folder.path) { LazyGridState() },
+                            onOpenFolder = { openFolder(it) },
                             onUp = { folderPath = folder.parent.path },
                             onOpenCamera = { camera = true },
                             onOpenPhoto = { viewerPhoto = it.path },
