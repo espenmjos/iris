@@ -24,6 +24,8 @@ import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyGridItemInfo
 import androidx.compose.ui.graphics.GraphicsLayerScope
 import kotlin.math.ceil
+import kotlin.math.abs
+import androidx.compose.foundation.gestures.calculateCentroidSize
 import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Job
@@ -807,7 +809,8 @@ class GridZoom(
         scale = (scale * factor.pow(PINCH_DAMPING)).coerceIn(columns / 7f * 0.85f, columns / 1f * 1.15f)
         // While pinching, use the densest grid that still covers the screen at this size
         // (drawn at scale >= 1), so there's never an empty margin under the fingers.
-        switchTo(ceil(columns / scale - 0.001f).toInt())
+        // Small hysteresis, so a barely-there pinch doesn't flip to the next grid and back.
+        switchTo(ceil(columns / scale - LIVE_SWITCH_SLACK).toInt())
     }
 
     /** Releasing settles on the nearest grid size and eases back to its natural size. */
@@ -897,24 +900,37 @@ private fun Modifier.gridZoom(zoom: GridZoom): Modifier =
         awaitEachGesture {
             awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
             var pinching = false
+            // Dead zone: putting two fingers down always moves them a little. Nothing happens
+            // until the distance between them has really changed (touch slop), and zooming then
+            // starts from that point, so the grid doesn't twitch when the second finger lands.
+            var zooming = false
+            var startSpread = 0f
             do {
                 val event = awaitPointerEvent(PointerEventPass.Initial)
                 val fingers = event.changes.count { it.pressed }
                 if (fingers > 1) {
                     pinching = true
-                    zoom.onPinch(event.calculateCentroid(useCurrent = true), event.calculateZoom())
+                    val spread = event.calculateCentroidSize(useCurrent = true)
+                    if (!zooming) {
+                        if (startSpread == 0f) startSpread = spread
+                        zooming = abs(spread - startSpread) > viewConfiguration.touchSlop
+                    } else {
+                        zoom.onPinch(event.calculateCentroid(useCurrent = true), event.calculateZoom())
+                    }
                     event.changes.forEach { it.consume() }
                 } else if (pinching) {
                     // Lifting one finger ends the pinch; don't let the other one start a scroll.
                     event.changes.forEach { it.consume() }
                 }
             } while (event.changes.any { it.pressed })
-            if (pinching) zoom.onPinchEnd()
+            if (zooming) zoom.onPinchEnd()
         }
     }
 
 /** Grid scale follows finger spread to this power (1 = exactly with the fingers). */
 private const val PINCH_DAMPING = 0.55f
+/** How far (in columns) the grid may shrink below its size before stepping to a denser one. */
+private const val LIVE_SWITCH_SLACK = 0.12f
 /** 0.77 means a release must be ~65 % of the way to the next size to switch (0.5 / 0.77). */
 private const val RELEASE_BIAS = 0.77f
 
