@@ -1,4 +1,4 @@
-package no.prosjektkamera
+package io.github.espenmjos.iris
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement

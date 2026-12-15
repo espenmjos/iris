@@ -1,4 +1,4 @@
-package no.prosjektkamera
+package io.github.espenmjos.iris
 
 import android.content.Context
 import android.content.Intent
@@ -45,12 +45,12 @@ class Doc(val path: String, val isDirectory: Boolean, val length: Long = 0, val 
 
 /**
  * All data lives as plain folders and media files in a folder the user picks once
- * (normally Pictures/Onsite) through the Storage Access Framework. That needs no
+ * (normally Pictures/Iris, or Pictures/Onsite from before the rename) through the Storage Access Framework. That needs no
  * special permission, survives uninstalling the app, and the folder tree on disk
  * *is* the data model, so a future cloud sync can mirror it 1:1.
  *
  * Only folders on the device's own storage are accepted: their document IDs are
- * plain paths ("primary:Pictures/Onsite/Job 1"), which lets us address any item
+ * plain paths ("primary:Pictures/Iris/Job 1"), which lets us address any item
  * directly instead of searching for it.
  *
  * A .nomedia file in the root keeps job photos out of the system gallery unless
@@ -96,7 +96,7 @@ class PhotoStore(private val context: Context) {
         return true
     }
 
-    /** True if [tree] is Onsite's own storage folder or inside it (exporting there would duplicate files). */
+    /** True if [tree] is Iris's own storage folder or inside it (exporting there would duplicate files). */
     fun isInsideStorage(tree: Uri): Boolean {
         val own = treeUri ?: return false
         if (tree.authority != own.authority) return false
@@ -642,8 +642,14 @@ class PhotoStore(private val context: Context) {
         const val TRASH_DAYS = 30
         private const val WARM_THUMBS = 30
 
-        /** Where the export picker opens: Documents, so it doesn't start inside Onsite's own folder. */
+        /** Where the export picker opens: Documents, so it doesn't start inside Iris's own folder. */
         fun exportStartUri(): Uri = DocumentsContract.buildDocumentUri(EXTERNAL_STORAGE_AUTHORITY, "primary:Documents")
+
+        /** "Onsite" if this phone already has that folder from before the rename, else "Iris". */
+        fun suggestedFolderName(): String {
+            val pictures = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_PICTURES)
+            return if (File(pictures, "Onsite").isDirectory) "Onsite" else "Iris"
+        }
 
         /**
          * Where the folder picker should open: Pictures/Iris (created if possible), else Pictures.
@@ -651,8 +657,7 @@ class PhotoStore(private val context: Context) {
          */
         fun suggestedStartUri(): Uri {
             val pictures = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_PICTURES)
-            val old = File(pictures, "Onsite")
-            val name = if (old.isDirectory) "Onsite" else "Iris"
+            val name = suggestedFolderName()
             val dir = File(pictures, name)
             runCatching { dir.mkdirs() } // apps may create folders in Pictures without any permission
             val id = if (dir.isDirectory) "primary:Pictures/$name" else "primary:Pictures"

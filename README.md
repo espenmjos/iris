@@ -43,7 +43,7 @@ Aleks Dorohovich, Adam Przewoski, Luke Chesser, Art Wave, Christian Bardenhorst 
 
 ## Why Iris?
 
-*Iris was called **Onsite** up to version 1.5. Phones that used Onsite keep their `Pictures/Onsite` folder.*
+*Iris was called **Onsite** up to version 1.6. Iris 2.0 is a new app id (`io.github.espenmjos.iris`): install it once by hand, give it the same folder (it opens on `Pictures/Onsite` if that exists), then uninstall Onsite.*
 
 
 Field work produces hundreds of photos across many jobs. In a regular camera app they end up mixed with
@@ -127,8 +127,8 @@ Requires Android 8.0+ (per-app language selection needs Android 13+).
 
 Requires JDK 17+ and the Android SDK (compileSdk 35).
 
-Release builds are signed with a key kept **outside** the repository. Point `ONSITE_SIGNING` at a properties
-file (default `~/.android-keys/onsite-release.properties`) containing `storeFile`, `storePassword`,
+Release builds are signed with a key kept **outside** the repository. Point `IRIS_SIGNING` at a properties
+file (default `~/.android-keys/iris-release.properties`) containing `storeFile`, `storePassword`,
 `keyAlias` and `keyPassword`. Without it the release APK is left unsigned. Keep the key safe – updates must
 be signed with the same key.
 

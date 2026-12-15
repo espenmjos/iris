@@ -1,4 +1,4 @@
-package no.prosjektkamera
+package io.github.espenmjos.iris
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth

@@ -1,4 +1,4 @@
-package no.prosjektkamera
+package io.github.espenmjos.iris
 
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -19,12 +19,12 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-// Onsite look: warm neutrals (ivory paper / warm charcoal) with one muted clay accent,
+// Iris look: warm neutrals (ivory paper / warm charcoal) with one muted clay accent,
 // used sparingly. Serif (Newsreader) only for screen titles; everything else stays sans.
 val Clay = Color(0xFFD97757)
 private val ClayDeep = Color(0xFFB9583A) // clay dark enough for text and small controls on ivory
 
-val OnsiteLight = lightColorScheme(
+val IrisLight = lightColorScheme(
     primary = ClayDeep,
     onPrimary = Color.White,
     primaryContainer = Clay,
@@ -53,7 +53,7 @@ val OnsiteLight = lightColorScheme(
     outlineVariant = Color(0xFFE3E0D6),
 )
 
-val OnsiteDark = darkColorScheme(
+val IrisDark = darkColorScheme(
     primary = Color(0xFFE38D6E),
     onPrimary = Color(0xFF2B140B),
     primaryContainer = Clay,
@@ -84,7 +84,7 @@ val OnsiteDark = darkColorScheme(
 
 val Serif = FontFamily(Font(R.font.newsreader_medium, FontWeight.Medium))
 
-private val OnsiteType = Typography().let { t ->
+private val IrisType = Typography().let { t ->
     fun TextStyle.serif(size: Int, line: Int) = copy(
         fontFamily = Serif, fontWeight = FontWeight.Medium,
         fontSize = size.sp, lineHeight = line.sp, letterSpacing = (-0.2).sp,
@@ -98,11 +98,11 @@ private val OnsiteType = Typography().let { t ->
 }
 
 /**
- * Onsite's theme, following the user's choice in settings (system, light or dark).
+ * Iris's theme, following the user's choice in settings (system, light or dark).
  * Also keeps the status/navigation bar icons readable for the chosen mode.
  */
 @Composable
-fun OnsiteTheme(content: @Composable () -> Unit) {
+fun IrisTheme(content: @Composable () -> Unit) {
     val context = LocalContext.current
     val settings = remember { AppSettings.get(context) }
     val dark = when (settings.theme) {
@@ -115,5 +115,5 @@ fun OnsiteTheme(content: @Composable () -> Unit) {
         val style = if (dark) SystemBarStyle.dark(transparent) else SystemBarStyle.light(transparent, transparent)
         (context as? ComponentActivity)?.enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
     }
-    MaterialTheme(colorScheme = if (dark) OnsiteDark else OnsiteLight, typography = OnsiteType, content = content)
+    MaterialTheme(colorScheme = if (dark) IrisDark else IrisLight, typography = IrisType, content = content)
 }

@@ -1,4 +1,4 @@
-package no.prosjektkamera
+package io.github.espenmjos.iris
 
 import android.widget.Toast
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -199,7 +199,7 @@ fun FolderScreen(
         val items = pendingExport
         if (tree == null || items.isEmpty()) return@rememberLauncherForActivityResult
         if (store.isInsideStorage(tree)) {
-            toast(context.getString(R.string.export_inside_onsite))
+            toast(context.getString(R.string.export_inside_iris))
             return@rememberLauncherForActivityResult
         }
         scope.launch {

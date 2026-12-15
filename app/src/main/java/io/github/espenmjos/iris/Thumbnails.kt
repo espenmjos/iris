@@ -1,4 +1,4 @@
-package no.prosjektkamera
+package io.github.espenmjos.iris
 
 import android.content.Context
 import android.graphics.Bitmap

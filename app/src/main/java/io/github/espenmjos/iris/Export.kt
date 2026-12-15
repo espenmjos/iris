@@ -1,4 +1,4 @@
-package no.prosjektkamera
+package io.github.espenmjos.iris
 
 import android.content.Context
 import android.net.Uri
@@ -11,7 +11,7 @@ import java.util.zip.ZipOutputStream
 /**
  * Exports projects/folders with their structure intact, either into a folder the
  * user picks with the system picker (Google Drive, SD card, USB …) or as a ZIP.
- * Notes and corrected addresses become a readable Notes.txt per folder; Onsite's
+ * Notes and corrected addresses become a readable Notes.txt per folder; Iris's
  * hidden helper files are left out.
  */
 class Exporter(private val context: Context, private val store: PhotoStore) {

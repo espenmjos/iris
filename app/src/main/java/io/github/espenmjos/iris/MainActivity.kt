@@ -1,4 +1,4 @@
-package no.prosjektkamera
+package io.github.espenmjos.iris
 
 import android.content.ClipData
 import android.content.Context
@@ -70,10 +70,10 @@ class MainActivity : ComponentActivity() {
         )
 
         setContent {
-            OnsiteTheme {
+            IrisTheme {
                 if (store.treeUri == null) {
                     StorageAccessScreen(store)
-                    return@OnsiteTheme
+                    return@IrisTheme
                 }
                 LaunchedEffect(Unit) { withContext(Dispatchers.IO) { store.onStart() } }
                 LaunchedEffect(Unit) { Updater.check(this@MainActivity) }
@@ -151,7 +151,7 @@ class MainActivity : ComponentActivity() {
 
 /**
  * First run (or after access was lost): the user picks the storage folder once,
- * normally Pictures/Onsite, and Onsite keeps access to just that folder.
+ * normally Pictures/Iris (Pictures/Onsite from before the rename), and Iris keeps access to just that folder.
  */
 @Composable
 fun StorageAccessScreen(store: PhotoStore) {
@@ -169,7 +169,7 @@ fun StorageAccessScreen(store: PhotoStore) {
         ) {
             Text(stringResource(R.string.storage_access_title), style = MaterialTheme.typography.headlineSmall)
             Spacer(Modifier.height(16.dp))
-            Text(stringResource(R.string.storage_access_body), textAlign = TextAlign.Center)
+            Text(stringResource(R.string.storage_access_body, "Pictures › " + PhotoStore.suggestedFolderName()), textAlign = TextAlign.Center)
             Spacer(Modifier.height(24.dp))
             Button(onClick = { picker.launch(PhotoStore.suggestedStartUri()) }) {
                 Text(stringResource(R.string.choose_folder))

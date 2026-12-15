@@ -50,7 +50,7 @@
     <string name="err_rename">Kunne ikke gi nytt navn</string>
     <string name="err_invalid_name">Ugyldig navn</string>
     <string name="storage_access_title">Velg lagringsmappe</string>
-    <string name="storage_access_body">Iris lagrer bilder, video og lydopptak som vanlige filer i en mappe på telefonen, så de ligger trygt selv om appen avinstalleres.\n\nTrykk på knappen, sjekk at mappen er Pictures › Iris, og trykk «Bruk denne mappen» og «Tillat».</string>
+    <string name="storage_access_body">Iris lagrer bilder, video og lydopptak som vanlige filer i en mappe på telefonen, så de ligger trygt selv om appen avinstalleres.\n\nTrykk på knappen, sjekk at mappen er %1$s, og trykk «Bruk denne mappen» og «Tillat».</string>
     <string name="camera_needs_permission">Appen trenger tilgang til kameraet.</string>
     <string name="save_failed">Feil ved lagring: %1$s</string>
     <string name="record_failed">Feil ved opptak: %1$s</string>
@@ -181,7 +181,7 @@
         <item quantity="one">Lagrer %d fil …</item>
         <item quantity="other">Lagrer %d filer …</item>
     </plurals>
-    <plurals name="save_n_to_onsite">
+    <plurals name="save_n_to_iris">
         <item quantity="one">Lagre %d fil i Iris</item>
         <item quantity="other">Lagre %d filer i Iris</item>
     </plurals>
@@ -229,7 +229,7 @@
         <item quantity="one">Eksporterte %d fil</item>
         <item quantity="other">Eksporterte %d filer</item>
     </plurals>
-    <string name="export_inside_onsite">Velg en mappe utenfor Iris sin egen lagringsmappe</string>
+    <string name="export_inside_iris">Velg en mappe utenfor Iris sin egen lagringsmappe</string>
     <string name="update_available">Iris %1$s er klar</string>
     <string name="update_now">Oppdater</string>
     <string name="update_later">Senere</string>

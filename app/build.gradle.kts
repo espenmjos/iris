@@ -7,21 +7,21 @@ plugins {
 }
 
 android {
-    namespace = "no.prosjektkamera"
+    namespace = "io.github.espenmjos.iris"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "no.prosjektkamera"
+        applicationId = "io.github.espenmjos.iris"
         minSdk = 26
         targetSdk = 34
-        versionCode = 18
-        versionName = "1.6.0"
+        versionCode = 19
+        versionName = "2.0.0"
     }
 
-    // Release signing key lives outside the repo. Point ONSITE_SIGNING at a properties
+    // Release signing key lives outside the repo. Point IRIS_SIGNING at a properties
     // file (storeFile, storePassword, keyAlias, keyPassword); defaults to ~/.android-keys.
     val signingProps = File(
-        System.getenv("ONSITE_SIGNING") ?: "${System.getProperty("user.home")}/.android-keys/onsite-release.properties"
+        System.getenv("IRIS_SIGNING") ?: "${System.getProperty("user.home")}/.android-keys/iris-release.properties"
     )
     signingConfigs {
         if (signingProps.exists()) {

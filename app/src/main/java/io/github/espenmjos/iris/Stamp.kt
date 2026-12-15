@@ -1,4 +1,4 @@
-package no.prosjektkamera
+package io.github.espenmjos.iris
 
 import android.annotation.SuppressLint
 import android.content.Context
@@ -157,10 +157,10 @@ object Stamper {
         canvas.drawRoundRect(box, pad, pad, Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = android.graphics.Color.argb(150, 0, 0, 0)
         })
-        // Brand accent bar in Onsite yellow.
+        // Brand accent bar in Iris clay.
         canvas.drawRect(
             RectF(box.left, box.top + pad * 0.6f, box.left + pad * 0.45f, box.bottom - pad * 0.6f),
-            Paint().apply { color = 0xFFFFC400.toInt() },
+            Paint().apply { color = 0xFFD97757.toInt() },
         )
         var y = box.top + pad + textSize * 0.85f
         fitted.forEach { line ->

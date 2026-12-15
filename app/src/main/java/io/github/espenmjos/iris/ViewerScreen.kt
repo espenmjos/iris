@@ -1,4 +1,4 @@
-package no.prosjektkamera
+package io.github.espenmjos.iris
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn

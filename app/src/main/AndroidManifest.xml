@@ -10,7 +10,7 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- Storage needs no permission: the user grants access to one folder (normally
-         Pictures/Onsite) through the system folder picker. -->
+         Pictures/Iris) through the system folder picker. -->
 
     <application
         android:allowBackup="true"
@@ -29,7 +29,7 @@
             </intent-filter>
         </activity>
 
-        <!-- "Share → Onsite" from the camera, gallery and other apps. -->
+        <!-- "Share → Iris" from the camera, gallery and other apps. -->
         <activity
             android:name=".ShareReceiverActivity"
             android:exported="true"

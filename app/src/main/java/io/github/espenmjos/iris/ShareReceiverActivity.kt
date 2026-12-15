@@ -1,4 +1,4 @@
-package no.prosjektkamera
+package io.github.espenmjos.iris
 
 import android.content.Intent
 import android.net.Uri
@@ -40,7 +40,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Receives photos/videos/audio shared from other apps ("Share → Onsite"), lets the
+ * Receives photos/videos/audio shared from other apps ("Share → Iris"), lets the
  * user pick a project folder, and copies the files in. Translucent, so the picker
  * floats over the app the user shared from.
  */
@@ -65,10 +65,10 @@ class ShareReceiverActivity : ComponentActivity() {
         val settings = AppSettings.get(this)
 
         setContent {
-            OnsiteTheme {
+            IrisTheme {
                 if (store.treeUri == null) {
                     StorageAccessScreen(store)
-                    return@OnsiteTheme
+                    return@IrisTheme
                 }
                 var saving by remember { mutableStateOf(false) }
                 if (saving) {
@@ -82,12 +82,12 @@ class ShareReceiverActivity : ComponentActivity() {
                             }
                         },
                     )
-                    return@OnsiteTheme
+                    return@IrisTheme
                 }
                 MoveDialog(
                     store = store,
                     exclude = store.root,
-                    title = pluralStringResource(R.plurals.save_n_to_onsite, uris.size, uris.size),
+                    title = pluralStringResource(R.plurals.save_n_to_iris, uris.size, uris.size),
                     confirmLabel = stringResource(R.string.save_here),
                     start = Doc(settings.lastImportFolder, true),
                     extra = {

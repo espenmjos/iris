@@ -51,7 +51,7 @@
     <string name="err_rename">Couldn\'t rename</string>
     <string name="err_invalid_name">Invalid name</string>
     <string name="storage_access_title">Choose a storage folder</string>
-    <string name="storage_access_body">Iris saves photos, video and voice notes as normal files in a folder on your phone, so they\'re kept even if the app is uninstalled.\n\nTap the button, check that the folder is Pictures › Iris, then tap “Use this folder” and “Allow”.</string>
+    <string name="storage_access_body">Iris saves photos, video and voice notes as normal files in a folder on your phone, so they\'re kept even if the app is uninstalled.\n\nTap the button, check that the folder is %1$s, then tap “Use this folder” and “Allow”.</string>
     <string name="camera_needs_permission">The app needs access to the camera.</string>
     <string name="save_failed">Couldn\'t save: %1$s</string>
     <string name="record_failed">Recording failed: %1$s</string>
@@ -182,7 +182,7 @@
         <item quantity="one">Saving %d file…</item>
         <item quantity="other">Saving %d files…</item>
     </plurals>
-    <plurals name="save_n_to_onsite">
+    <plurals name="save_n_to_iris">
         <item quantity="one">Save %d file to Iris</item>
         <item quantity="other">Save %d files to Iris</item>
     </plurals>
@@ -230,7 +230,7 @@
         <item quantity="one">Exported %d file</item>
         <item quantity="other">Exported %d files</item>
     </plurals>
-    <string name="export_inside_onsite">Choose a folder outside Iris\'s own storage folder</string>
+    <string name="export_inside_iris">Choose a folder outside Iris\'s own storage folder</string>
     <string name="update_available">Iris %1$s is ready</string>
     <string name="update_now">Update</string>
     <string name="update_later">Later</string>

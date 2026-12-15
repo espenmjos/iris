@@ -1,4 +1,4 @@
-package no.prosjektkamera
+package io.github.espenmjos.iris
 
 import android.widget.Toast
 import androidx.compose.foundation.background

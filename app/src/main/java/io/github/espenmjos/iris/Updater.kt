@@ -1,4 +1,4 @@
-package no.prosjektkamera
+package io.github.espenmjos.iris
 
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
@@ -28,7 +28,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 /**
- * In-app updates from GitHub releases (espenmjos/onsite).
+ * In-app updates from GitHub releases (espenmjos/iris).
  *
  * Asks the GitHub API for the latest release, and if its version is newer than the
  * installed one, downloads the APK straight into a PackageInstaller session. Android
@@ -36,8 +36,8 @@ import java.net.URL
  * the same key as the installed app.
  */
 object Updater {
-    private const val LATEST = "https://api.github.com/repos/espenmjos/onsite/releases/latest"
-    private const val ACTION_STATUS = "no.prosjektkamera.UPDATE_STATUS"
+    private const val LATEST = "https://api.github.com/repos/espenmjos/iris/releases/latest"
+    private const val ACTION_STATUS = "io.github.espenmjos.iris.UPDATE_STATUS"
 
     data class Release(val version: String, val title: String, val notes: String, val apkUrl: String, val size: Long)
 
@@ -125,7 +125,7 @@ object Updater {
     }
 
     /**
-     * Android needs "Install unknown apps" allowed for Onsite once. Returns false and
+     * Android needs "Install unknown apps" allowed for Iris once. Returns false and
      * opens that settings page if it isn't allowed yet.
      */
     fun ensureInstallAllowed(context: Context): Boolean {
@@ -173,7 +173,7 @@ object Updater {
                 if (conn.responseCode != 200) error("HTTP ${conn.responseCode}")
                 val total = conn.contentLengthLong.takeIf { it > 0 } ?: release.size
                 conn.inputStream.use { input ->
-                    session.openWrite("onsite.apk", 0, total.takeIf { it > 0 } ?: -1).use { out ->
+                    session.openWrite("iris.apk", 0, total.takeIf { it > 0 } ?: -1).use { out ->
                         val buf = ByteArray(64 * 1024)
                         var done = 0L
                         var lastShown = 0L
@@ -229,7 +229,7 @@ class UpdateReceiver : BroadcastReceiver() {
     }
 }
 
-/** "Onsite 1.4.4 is ready" banner under the top bar on the projects screen. */
+/** "Iris 1.6.0 is ready" banner under the top bar on the projects screen. */
 @androidx.compose.runtime.Composable
 fun UpdateBanner() {
     val context = androidx.compose.ui.platform.LocalContext.current
