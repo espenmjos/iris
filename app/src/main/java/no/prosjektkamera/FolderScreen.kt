@@ -222,7 +222,7 @@ fun FolderScreen(
 
     /** Name for a ZIP of [items]: the folder's own name if it's a single folder, else the current folder. */
     fun zipName(items: List<Doc>) = items.singleOrNull()?.takeIf { it.isDirectory }?.name
-        ?: folder.name.ifEmpty { "Onsite" }
+        ?: folder.name.ifEmpty { "Iris" }
     val selecting = selected.isNotEmpty()
     var dialog by remember { mutableStateOf<FolderDialog?>(null) }
     var menuOpen by remember { mutableStateOf(false) }
@@ -366,7 +366,7 @@ fun FolderScreen(
         if (content != null && isRoot && subfolders.isEmpty()) {
             Box(Modifier.fillMaxSize().padding(padding).padding(32.dp), contentAlignment = Alignment.Center) {
                 Text(
-                    stringResource(R.string.empty_root),
+                    stringResource(R.string.empty_root, store.locationLabel?.replace(" › ", "/") ?: "Pictures/Iris"),
                     textAlign = TextAlign.Center,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

@@ -104,7 +104,7 @@ class PhotoStore(private val context: Context) {
         return id == rootDocId || id.startsWith("$rootDocId/")
     }
 
-    /** Human-readable location of the storage folder, e.g. "Pictures › Onsite". */
+    /** Human-readable location of the storage folder, e.g. "Pictures › Iris". */
     val locationLabel: String?
         get() = treeUri?.let { DocumentsContract.getTreeDocumentId(it).substringAfter(':').replace("/", " › ") }
 
@@ -645,12 +645,17 @@ class PhotoStore(private val context: Context) {
         /** Where the export picker opens: Documents, so it doesn't start inside Onsite's own folder. */
         fun exportStartUri(): Uri = DocumentsContract.buildDocumentUri(EXTERNAL_STORAGE_AUTHORITY, "primary:Documents")
 
-        /** Where the folder picker should open: Pictures/Onsite (created if possible), else Pictures. */
+        /**
+         * Where the folder picker should open: Pictures/Iris (created if possible), else Pictures.
+         * Phones that used the app before it was renamed keep their Pictures/Onsite folder.
+         */
         fun suggestedStartUri(): Uri {
             val pictures = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_PICTURES)
-            val onsite = File(pictures, "Onsite")
-            runCatching { onsite.mkdirs() } // apps may create folders in Pictures without any permission
-            val id = if (onsite.isDirectory) "primary:Pictures/Onsite" else "primary:Pictures"
+            val old = File(pictures, "Onsite")
+            val name = if (old.isDirectory) "Onsite" else "Iris"
+            val dir = File(pictures, name)
+            runCatching { dir.mkdirs() } // apps may create folders in Pictures without any permission
+            val id = if (dir.isDirectory) "primary:Pictures/$name" else "primary:Pictures"
             return DocumentsContract.buildDocumentUri(EXTERNAL_STORAGE_AUTHORITY, id)
         }
     }

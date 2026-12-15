@@ -31,7 +31,7 @@
     <string name="share_all_here">Del alt i denne mappen</string>
     <string name="cancel_selection">Avbryt valg</string>
     <string name="empty">Tom</string>
-    <string name="empty_root">Ingen prosjekter ennå.\nTrykk på mappeknappen nede til høyre for å starte.\n\nFilene lagres i Pictures/Onsite.</string>
+    <string name="empty_root">Ingen prosjekter ennå.\nTrykk på mappeknappen nede til høyre for å starte.\n\nFilene lagres i %1$s.</string>
     <string name="empty_folder">Tom mappe.\nTa bilder, video eller lydopptak her, eller lag undermapper med mappe-ikonet øverst.</string>
     <string name="delete_folder_q">Slette «%1$s»?</string>
     <string name="files_deleted_permanently">Flyttes til papirkurven og kan gjenopprettes i 30 dager.</string>
@@ -50,7 +50,7 @@
     <string name="err_rename">Kunne ikke gi nytt navn</string>
     <string name="err_invalid_name">Ugyldig navn</string>
     <string name="storage_access_title">Velg lagringsmappe</string>
-    <string name="storage_access_body">Onsite lagrer bilder, video og lydopptak som vanlige filer i en mappe på telefonen, så de ligger trygt selv om appen avinstalleres.\n\nTrykk på knappen, sjekk at mappen er Pictures › Onsite, og trykk «Bruk denne mappen» og «Tillat».</string>
+    <string name="storage_access_body">Iris lagrer bilder, video og lydopptak som vanlige filer i en mappe på telefonen, så de ligger trygt selv om appen avinstalleres.\n\nTrykk på knappen, sjekk at mappen er Pictures › Iris, og trykk «Bruk denne mappen» og «Tillat».</string>
     <string name="camera_needs_permission">Appen trenger tilgang til kameraet.</string>
     <string name="save_failed">Feil ved lagring: %1$s</string>
     <string name="record_failed">Feil ved opptak: %1$s</string>
@@ -92,7 +92,7 @@
     <string name="show_in_gallery">Vis i Galleri</string>
     <string name="show_in_gallery_desc">Vis bilder og video fra appen i Galleri / Google Foto</string>
     <string name="location">Plassering</string>
-    <string name="location_value">Interne lagring › Pictures › Onsite</string>
+    <string name="location_value">Interne lagring › Pictures › Iris</string>
     <string name="used_space">Brukt plass</string>
     <string name="calculating">Beregner …</string>
     <string name="section_language">Språk</string>
@@ -182,8 +182,8 @@
         <item quantity="other">Lagrer %d filer …</item>
     </plurals>
     <plurals name="save_n_to_onsite">
-        <item quantity="one">Lagre %d fil i Onsite</item>
-        <item quantity="other">Lagre %d filer i Onsite</item>
+        <item quantity="one">Lagre %d fil i Iris</item>
+        <item quantity="other">Lagre %d filer i Iris</item>
     </plurals>
     <plurals name="saved_n_to">
         <item quantity="one">Lagret %1$d fil i %2$s</item>
@@ -229,14 +229,14 @@
         <item quantity="one">Eksporterte %d fil</item>
         <item quantity="other">Eksporterte %d filer</item>
     </plurals>
-    <string name="export_inside_onsite">Velg en mappe utenfor Onsites egen lagringsmappe</string>
-    <string name="update_available">Onsite %1$s er klar</string>
+    <string name="export_inside_onsite">Velg en mappe utenfor Iris sin egen lagringsmappe</string>
+    <string name="update_available">Iris %1$s er klar</string>
     <string name="update_now">Oppdater</string>
     <string name="update_later">Senere</string>
     <string name="update_retry">Prøv igjen</string>
     <string name="update_downloading">Laster ned…</string>
     <string name="update_failed">Oppdateringen feilet. Sjekk nettet og prøv igjen.</string>
-    <string name="update_allow_install">Tillat at Onsite installerer apper, og gå tilbake for å fortsette</string>
+    <string name="update_allow_install">Tillat at Iris installerer apper, og gå tilbake for å fortsette</string>
     <string name="update_check">Oppdateringer</string>
     <string name="update_check_desc">Nye versjoner lastes ned fra GitHub</string>
     <string name="update_check_button">Sjekk nå</string>

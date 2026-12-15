@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">Onsite</string>
+    <string name="app_name" translatable="false">Iris</string>
     <string name="cancel">Cancel</string>
     <string name="ok">OK</string>
     <string name="delete">Delete</string>
@@ -32,7 +32,7 @@
     <string name="share_all_here">Share everything in this folder</string>
     <string name="cancel_selection">Cancel selection</string>
     <string name="empty">Empty</string>
-    <string name="empty_root">No projects yet.\nTap the folder button at the bottom right to get started.\n\nFiles are saved in Pictures/Onsite.</string>
+    <string name="empty_root">No projects yet.\nTap the folder button at the bottom right to get started.\n\nFiles are saved in %1$s.</string>
     <string name="empty_folder">Empty folder.\nTake photos, video or voice notes here, or create subfolders with the folder icon at the top.</string>
     <string name="delete_folder_q">Delete “%1$s”?</string>
     <string name="files_deleted_permanently">They\'re moved to the trash and can be restored for 30 days.</string>
@@ -51,7 +51,7 @@
     <string name="err_rename">Couldn\'t rename</string>
     <string name="err_invalid_name">Invalid name</string>
     <string name="storage_access_title">Choose a storage folder</string>
-    <string name="storage_access_body">Onsite saves photos, video and voice notes as normal files in a folder on your phone, so they\'re kept even if the app is uninstalled.\n\nTap the button, check that the folder is Pictures › Onsite, then tap “Use this folder” and “Allow”.</string>
+    <string name="storage_access_body">Iris saves photos, video and voice notes as normal files in a folder on your phone, so they\'re kept even if the app is uninstalled.\n\nTap the button, check that the folder is Pictures › Iris, then tap “Use this folder” and “Allow”.</string>
     <string name="camera_needs_permission">The app needs access to the camera.</string>
     <string name="save_failed">Couldn\'t save: %1$s</string>
     <string name="record_failed">Recording failed: %1$s</string>
@@ -93,7 +93,7 @@
     <string name="show_in_gallery">Show in Gallery</string>
     <string name="show_in_gallery_desc">Show photos and video from the app in Gallery / Google Photos</string>
     <string name="location">Location</string>
-    <string name="location_value">Internal storage › Pictures › Onsite</string>
+    <string name="location_value">Internal storage › Pictures › Iris</string>
     <string name="used_space">Space used</string>
     <string name="calculating">Calculating…</string>
     <string name="section_language">Language</string>
@@ -183,8 +183,8 @@
         <item quantity="other">Saving %d files…</item>
     </plurals>
     <plurals name="save_n_to_onsite">
-        <item quantity="one">Save %d file to Onsite</item>
-        <item quantity="other">Save %d files to Onsite</item>
+        <item quantity="one">Save %d file to Iris</item>
+        <item quantity="other">Save %d files to Iris</item>
     </plurals>
     <plurals name="saved_n_to">
         <item quantity="one">Saved %1$d file to %2$s</item>
@@ -230,14 +230,14 @@
         <item quantity="one">Exported %d file</item>
         <item quantity="other">Exported %d files</item>
     </plurals>
-    <string name="export_inside_onsite">Choose a folder outside Onsite\'s own storage folder</string>
-    <string name="update_available">Onsite %1$s is ready</string>
+    <string name="export_inside_onsite">Choose a folder outside Iris\'s own storage folder</string>
+    <string name="update_available">Iris %1$s is ready</string>
     <string name="update_now">Update</string>
     <string name="update_later">Later</string>
     <string name="update_retry">Try again</string>
     <string name="update_downloading">Downloading…</string>
     <string name="update_failed">The update failed. Check your connection and try again.</string>
-    <string name="update_allow_install">Allow Onsite to install apps, then go back to continue</string>
+    <string name="update_allow_install">Allow Iris to install apps, then go back to continue</string>
     <string name="update_check">Updates</string>
     <string name="update_check_desc">New versions are downloaded from GitHub</string>
     <string name="update_check_button">Check now</string>

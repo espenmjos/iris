@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/logo/onsite.svg" width="112" alt="Onsite logo">
+  <img src="docs/logo/iris.svg" width="112" alt="Iris logo">
 </p>
 
-<h1 align="center">Onsite</h1>
+<h1 align="center">Iris</h1>
 
 <p align="center">
   <b>The job-site camera with a filing system.</b><br>
@@ -41,10 +41,13 @@
 Florian Klauer, Alexander Shustov, Steve Richey, Rodrigo Melo, Thanun Buranapong, Johnny Lam, Vadim Sherbakov,
 Aleks Dorohovich, Adam Przewoski, Luke Chesser, Art Wave, Christian Bardenhorst and Charlie Foster.</sub>
 
-## Why Onsite?
+## Why Iris?
+
+*Iris was called **Onsite** up to version 1.5. Phones that used Onsite keep their `Pictures/Onsite` folder.*
+
 
 Field work produces hundreds of photos across many jobs. In a regular camera app they end up mixed with
-personal pictures and are painful to sort, share and hand over. Onsite gives every job its own folder from
+personal pictures and are painful to sort, share and hand over. Iris gives every job its own folder from
 the moment you press the shutter – so documentation is organised before you even leave the site.
 
 ## Features
@@ -73,17 +76,17 @@ the moment you press the shutter – so documentation is organised before you ev
 - Optional stamp burned into photos (date, address, project path)
 
 **Fits into your workflow**
-- *Share → Onsite* from the system camera, gallery or any app to file existing media into a project
+- *Share → Iris* from the system camera, gallery or any app to file existing media into a project
 - Share files or whole folders to e-mail, Teams, Slack, etc.
 - English and Norwegian (follows the system language, or pick one in settings)
 - Navy & safety-yellow theme in light and dark mode
 
 ## Storage design
 
-Everything is stored as plain files under **`Pictures/Onsite/`** on the device:
+Everything is stored as plain files under **`Pictures/Iris/`** on the device:
 
 ```
-Pictures/Onsite/
+Pictures/Iris/
 ├── Job 123/
 │   ├── .notat.txt                  ← folder note
 │   ├── Bathroom/
@@ -109,9 +112,9 @@ Pictures/Onsite/
 
 ## Install
 
-Download the latest **`Onsite-<version>.apk`** from [Releases](../../releases), open it on your phone and allow
-installing from unknown sources. On first launch Onsite asks for **All files access** so it can manage
-`Pictures/Onsite`.
+Download the latest **`Iris-<version>.apk`** from [Releases](../../releases), open it on your phone and allow
+installing from unknown sources. On first launch Iris asks for **All files access** so it can manage
+`Pictures/Iris`.
 
 Requires Android 8.0+ (per-app language selection needs Android 13+).
 
