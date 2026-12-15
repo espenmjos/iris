@@ -24,6 +24,7 @@ import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyGridItemInfo
 import androidx.compose.ui.graphics.GraphicsLayerScope
 import kotlin.math.ceil
+import kotlin.math.floor
 import kotlin.math.abs
 import androidx.compose.foundation.gestures.calculateCentroidSize
 import kotlin.math.ln
@@ -814,12 +815,16 @@ class GridZoom(
         switchTo(ceil(columns / scale - LIVE_SWITCH_SLACK).toInt())
     }
 
-    /** Releasing settles on the nearest grid size and eases back to its natural size. */
+    /**
+     * Releasing keeps what the pinch has started showing: as soon as a new column has come
+     * into view (pinching in), or the grid has started growing towards one column fewer
+     * (spreading), letting go completes that step; a pinch that never got that far glides back.
+     */
     fun onPinchEnd() {
-        // Only change size if the pinch got about two thirds of the way to the next one;
-        // otherwise glide back to where it started.
         val visual = columns / scale
-        switchTo((startColumns + (visual - startColumns) * RELEASE_BIAS).roundToInt())
+        val target = if (visual >= startColumns) ceil(visual - LIVE_SWITCH_SLACK).toInt()
+        else floor(visual + LIVE_SWITCH_SLACK).toInt()
+        switchTo(target)
         animateScaleTo(1f)
     }
 
@@ -930,9 +935,10 @@ private fun Modifier.gridZoom(zoom: GridZoom): Modifier =
 
 /** How many times further apart (or closer) the fingers must get for one full grid step. */
 private const val STEP_SPREAD = 1.55f
-/** How far (in columns) the grid may shrink below its size before stepping to a denser one. */
+/**
+ * How far (in columns) a pinch must go before the next grid size shows up under the fingers;
+ * releasing after that point completes the step.
+ */
 private const val LIVE_SWITCH_SLACK = 0.12f
-/** 0.77 means a release must be ~65 % of the way to the next size to switch (0.5 / 0.77). */
-private const val RELEASE_BIAS = 0.77f
 
 private val LazyGridItemInfo.isPhoto get() = (key as? String)?.startsWith("f:") == true
