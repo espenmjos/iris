@@ -166,7 +166,7 @@ fun ViewerScreen(store: PhotoStore, folder: Doc, initial: Doc, onClose: () -> Un
                         .padding(horizontal = 16.dp, vertical = 10.dp),
                 ) {
                     Icon(
-                        Icons.Default.EditNote, null, tint = SafetyYellow,
+                        Icons.Default.EditNote, null, tint = Clay,
                         modifier = Modifier.padding(end = 10.dp).size(20.dp),
                     )
                     Text(

@@ -255,15 +255,17 @@ fun UpdateBanner() {
 @androidx.compose.runtime.Composable
 fun UpdateCard(state: Updater.State, release: Updater.Release, onUpdate: () -> Unit, onLater: (() -> Unit)?) {
     androidx.compose.material3.Surface(
-        color = androidx.compose.material3.MaterialTheme.colorScheme.tertiaryContainer,
-        contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onTertiaryContainer,
-        shape = androidx.compose.material3.MaterialTheme.shapes.medium,
+        color = androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerLowest,
+        contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
+        shape = androidx.compose.material3.MaterialTheme.shapes.large,
+        border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.material3.MaterialTheme.colorScheme.outlineVariant),
         modifier = androidx.compose.ui.Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
     ) {
         Column(androidx.compose.ui.Modifier.padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 4.dp)) {
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 androidx.compose.material3.Icon(
                     androidx.compose.material.icons.Icons.Default.SystemUpdate, null,
+                    tint = Clay,
                     modifier = androidx.compose.ui.Modifier.padding(end = 12.dp),
                 )
                 Column(androidx.compose.ui.Modifier.weight(1f)) {
@@ -275,8 +277,13 @@ fun UpdateCard(state: Updater.State, release: Updater.Release, onUpdate: () -> U
                         is Updater.State.Downloading -> stringResource(R.string.update_downloading)
                         is Updater.State.Failed -> stringResource(R.string.update_failed)
                         else -> release.notes.lineSequence()
-                            .map { it.trim().removePrefix("-").removePrefix("*").trim() }
-                            .firstOrNull { it.isNotEmpty() && !it.startsWith("#") && !it.startsWith("**") }
+                            .map { it.trim() }
+                            .filter { it.startsWith("- ") || it.startsWith("* ") }
+                            .map { line ->
+                                // "- 🤏 **Pinch the grid** to …" → "Pinch the grid to …"
+                                line.drop(2).replace("**", "").replace("`", "").trimStart { !it.isLetterOrDigit() }
+                            }
+                            .firstOrNull { it.isNotEmpty() }
                     }
                     sub?.let {
                         androidx.compose.material3.Text(

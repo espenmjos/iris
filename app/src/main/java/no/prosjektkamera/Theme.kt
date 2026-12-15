@@ -12,62 +12,90 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.Typography
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 
-// Onsite brand: navy + safety yellow, taken from the launcher icon.
-val Navy = Color(0xFF13293D)
-val SafetyYellow = Color(0xFFFFC400)
+// Onsite look: warm neutrals (ivory paper / warm charcoal) with one muted clay accent,
+// used sparingly. Serif (Newsreader) only for screen titles; everything else stays sans.
+val Clay = Color(0xFFD97757)
+private val ClayDeep = Color(0xFFB9583A) // clay dark enough for text and small controls on ivory
 
 val OnsiteLight = lightColorScheme(
-    primary = Navy,
+    primary = ClayDeep,
     onPrimary = Color.White,
-    primaryContainer = SafetyYellow,
-    onPrimaryContainer = Navy,
-    secondary = Color(0xFFC99A00),
+    primaryContainer = Clay,
+    onPrimaryContainer = Color.White,
+    secondary = Color(0xFF6B6A63),
     onSecondary = Color.White,
-    secondaryContainer = Color(0xFFFFE9A6),
-    onSecondaryContainer = Navy,
-    tertiary = Color(0xFF2F5B82),
-    tertiaryContainer = Color(0xFFD5E4F3),
-    onTertiaryContainer = Navy,
-    background = Color(0xFFF6F7F9),
-    onBackground = Color(0xFF14202B),
-    surface = Color(0xFFF6F7F9),
-    onSurface = Color(0xFF14202B),
-    surfaceVariant = Color(0xFFE1E6EC),
-    onSurfaceVariant = Color(0xFF4A5866),
+    secondaryContainer = Color(0xFFEDEAE0),
+    onSecondaryContainer = Color(0xFF1F1E1D),
+    tertiary = Color(0xFF8A6D3B),
+    onTertiary = Color.White,
+    tertiaryContainer = Color(0xFFF4ECDF),
+    onTertiaryContainer = Color(0xFF4A3A20),
+    background = Color(0xFFFAF9F5),
+    onBackground = Color(0xFF1F1E1D),
+    surface = Color(0xFFFAF9F5),
+    onSurface = Color(0xFF1F1E1D),
+    surfaceVariant = Color(0xFFECEAE2),
+    onSurfaceVariant = Color(0xFF6B6A63),
+    surfaceTint = Color.Transparent,
     surfaceContainerLowest = Color.White,
-    surfaceContainerLow = Color(0xFFF0F2F5),
-    surfaceContainer = Color(0xFFEAEDF1),
-    surfaceContainerHigh = Color(0xFFE4E8ED),
-    surfaceContainerHighest = Color(0xFFDDE2E8),
-    outline = Color(0xFF7A8794),
+    surfaceContainerLow = Color(0xFFF5F4EF),
+    surfaceContainer = Color(0xFFF0EEE7),
+    surfaceContainerHigh = Color(0xFFEAE8DF),
+    surfaceContainerHighest = Color(0xFFE4E1D7),
+    outline = Color(0xFFBDBAAE),
+    outlineVariant = Color(0xFFE3E0D6),
 )
 
 val OnsiteDark = darkColorScheme(
-    primary = SafetyYellow,
-    onPrimary = Navy,
-    primaryContainer = SafetyYellow,
-    onPrimaryContainer = Navy,
-    secondary = SafetyYellow,
-    onSecondary = Navy,
-    secondaryContainer = Color(0xFF3A3420),
-    onSecondaryContainer = Color(0xFFFFE08A),
-    tertiary = Color(0xFF9CC3E6),
-    tertiaryContainer = Color(0xFF223A52),
-    onTertiaryContainer = Color(0xFFD5E4F3),
-    background = Color(0xFF0D1823),
-    onBackground = Color(0xFFE3E8ED),
-    surface = Color(0xFF0D1823),
-    onSurface = Color(0xFFE3E8ED),
-    surfaceVariant = Color(0xFF243546),
-    onSurfaceVariant = Color(0xFFB5C1CD),
-    surfaceContainerLowest = Color(0xFF09121B),
-    surfaceContainerLow = Color(0xFF122030),
-    surfaceContainer = Color(0xFF162636),
-    surfaceContainerHigh = Color(0xFF1D2E40),
-    surfaceContainerHighest = Color(0xFF26394C),
-    outline = Color(0xFF5E7084),
+    primary = Color(0xFFE38D6E),
+    onPrimary = Color(0xFF2B140B),
+    primaryContainer = Clay,
+    onPrimaryContainer = Color.White,
+    secondary = Color(0xFFA6A49B),
+    onSecondary = Color(0xFF1F1E1D),
+    secondaryContainer = Color(0xFF35332F),
+    onSecondaryContainer = Color(0xFFECEAE3),
+    tertiary = Color(0xFFD8BD8C),
+    onTertiary = Color(0xFF2E2414),
+    tertiaryContainer = Color(0xFF3A3224),
+    onTertiaryContainer = Color(0xFFEFDFC2),
+    background = Color(0xFF1F1E1D),
+    onBackground = Color(0xFFECEAE3),
+    surface = Color(0xFF1F1E1D),
+    onSurface = Color(0xFFECEAE3),
+    surfaceVariant = Color(0xFF302F2C),
+    onSurfaceVariant = Color(0xFFA6A49B),
+    surfaceTint = Color.Transparent,
+    surfaceContainerLowest = Color(0xFF191817),
+    surfaceContainerLow = Color(0xFF242321),
+    surfaceContainer = Color(0xFF292826),
+    surfaceContainerHigh = Color(0xFF31302D),
+    surfaceContainerHighest = Color(0xFF3A3936),
+    outline = Color(0xFF5E5C56),
+    outlineVariant = Color(0xFF3A3936),
 )
+
+val Serif = FontFamily(Font(R.font.newsreader_medium, FontWeight.Medium))
+
+private val OnsiteType = Typography().let { t ->
+    fun TextStyle.serif(size: Int, line: Int) = copy(
+        fontFamily = Serif, fontWeight = FontWeight.Medium,
+        fontSize = size.sp, lineHeight = line.sp, letterSpacing = (-0.2).sp,
+    )
+    t.copy(
+        headlineLarge = t.headlineLarge.serif(32, 38),
+        headlineMedium = t.headlineMedium.serif(28, 34),
+        headlineSmall = t.headlineSmall.serif(25, 31),
+        titleLarge = t.titleLarge.serif(25, 30),
+    )
+}
 
 /**
  * Onsite's theme, following the user's choice in settings (system, light or dark).
@@ -87,5 +115,5 @@ fun OnsiteTheme(content: @Composable () -> Unit) {
         val style = if (dark) SystemBarStyle.dark(transparent) else SystemBarStyle.light(transparent, transparent)
         (context as? ComponentActivity)?.enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
     }
-    MaterialTheme(colorScheme = if (dark) OnsiteDark else OnsiteLight, content = content)
+    MaterialTheme(colorScheme = if (dark) OnsiteDark else OnsiteLight, typography = OnsiteType, content = content)
 }

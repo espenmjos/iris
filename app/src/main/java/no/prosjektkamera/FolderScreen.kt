@@ -21,6 +21,22 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.foundation.lazy.grid.LazyGridItemInfo
+import androidx.compose.ui.graphics.GraphicsLayerScope
+import kotlin.math.ceil
+import kotlin.math.roundToInt
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.CoroutineScope
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.foundation.gestures.calculateCentroid
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.animate
+import androidx.compose.ui.unit.sp
+import androidx.compose.material3.SmallFloatingActionButton
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -234,7 +250,7 @@ fun FolderScreen(
                         Text(
                             title,
                             maxLines = 2, overflow = TextOverflow.Ellipsis,
-                            style = if (title.length > 22) MaterialTheme.typography.titleMedium
+                            style = if (title.length > 22) MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp, lineHeight = 24.sp)
                             else MaterialTheme.typography.titleLarge,
                         )
                     }
@@ -322,15 +338,21 @@ fun FolderScreen(
         floatingActionButton = {
             if (selecting) return@Scaffold
             if (isRoot) {
-                FloatingActionButton(onClick = { dialog = FolderDialog.Create }) {
+                FloatingActionButton(onClick = { dialog = FolderDialog.Create }, shape = CircleShape) {
                     Icon(Icons.Default.CreateNewFolder, stringResource(R.string.new_project))
                 }
             } else {
-                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    FloatingActionButton(onClick = { recordingAudio = true }) {
+                // Camera is the main action; the voice note sits above it, smaller and quieter.
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    SmallFloatingActionButton(
+                        onClick = { recordingAudio = true },
+                        shape = CircleShape,
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                    ) {
                         Icon(Icons.Default.Mic, stringResource(R.string.voice_note))
                     }
-                    FloatingActionButton(onClick = onOpenCamera) {
+                    FloatingActionButton(onClick = onOpenCamera, shape = CircleShape) {
                         Icon(Icons.Default.PhotoCamera, stringResource(R.string.camera))
                     }
                 }
@@ -350,10 +372,11 @@ fun FolderScreen(
         // Pinch the grid to show fewer, bigger photos (spread) or more, smaller ones (pinch).
         val autoColumns = ((LocalConfiguration.current.screenWidthDp - 4) / 114).coerceIn(1, 7)
         val columns = settings.gridColumns.takeIf { it > 0 } ?: autoColumns
+        val zoom = rememberGridZoom(gridState, columns) { settings.gridColumns = it }
         LazyVerticalGrid(
             columns = GridCells.Fixed(columns),
             state = gridState,
-            modifier = Modifier.fillMaxSize().pinchToChangeColumns(columns) { settings.gridColumns = it },
+            modifier = Modifier.fillMaxSize().gridZoom(zoom),
             contentPadding = PaddingValues(
                 top = padding.calculateTopPadding() + 4.dp,
                 bottom = padding.calculateBottomPadding() + 96.dp,
@@ -394,9 +417,10 @@ fun FolderScreen(
             }
             items(photos, key = { "f:" + it.path }) { photo ->
                 val isSel = photo in selected
+                val photoKey = "f:" + photo.path
                 Box(
                     Modifier
-                        .animateItem()
+                        .graphicsLayer { zoom.transformPhoto(photoKey, this) }
                         .aspectRatio(1f)
                         .background(MaterialTheme.colorScheme.surfaceVariant)
                         .then(if (isSel) Modifier.border(3.dp, MaterialTheme.colorScheme.primary) else Modifier)
@@ -456,9 +480,9 @@ fun FolderScreen(
                     if (photo in noted) {
                         Icon(
                             Icons.Default.EditNote, stringResource(R.string.has_note),
-                            tint = Navy,
+                            tint = Color.White,
                             modifier = Modifier.align(Alignment.TopStart).padding(5.dp).size(22.dp)
-                                .background(SafetyYellow, MaterialTheme.shapes.small).padding(2.dp),
+                                .background(Clay, CircleShape).padding(3.dp),
                         )
                     }
                     if (isSel) {
@@ -598,7 +622,7 @@ private fun Breadcrumb(folder: Doc, onNavigate: (Doc) -> Unit) {
                 label,
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = if (current) FontWeight.Bold else FontWeight.Normal,
-                color = if (current) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                color = if (current) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 modifier = Modifier.clip(MaterialTheme.shapes.small)
                     .clickable(enabled = !current) { onNavigate(doc) }
@@ -626,15 +650,16 @@ private fun FolderHeader(info: PhotoStore.FolderInfo, note: String?, onEditNote:
         )
         if (note != null) {
             Row(
-                Modifier.padding(top = 8.dp).fillMaxWidth().clip(MaterialTheme.shapes.medium)
-                    .background(MaterialTheme.colorScheme.secondaryContainer)
-                    .clickable(onClick = onEditNote).padding(12.dp),
+                Modifier.padding(top = 8.dp).fillMaxWidth().clip(MaterialTheme.shapes.large)
+                    .background(MaterialTheme.colorScheme.surfaceContainerLowest)
+                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.large)
+                    .clickable(onClick = onEditNote).padding(14.dp),
             ) {
                 Icon(
-                    Icons.Default.EditNote, null, tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                    Icons.Default.EditNote, null, tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(end = 10.dp).size(20.dp),
                 )
-                Text(note, color = MaterialTheme.colorScheme.onSecondaryContainer, style = MaterialTheme.typography.bodyMedium)
+                Text(note, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium)
             }
         } else {
             TextButton(onClick = onEditNote, contentPadding = PaddingValues(0.dp)) {
@@ -739,36 +764,144 @@ fun ConfirmDialog(title: String, text: String, onDismiss: () -> Unit, onConfirm:
 }
 
 /**
- * Two-finger pinch on the folder grid: spreading the fingers shows fewer columns,
- * pinching shows more. Watches in the Initial pass and consumes two-finger moves,
- * so the grid doesn't scroll and photos don't open while pinching. One finger is left alone.
+ * Pinch-to-zoom between grid sizes, like a gallery app: while pinching, the whole grid
+ * follows the fingers smoothly (a scale around the pinch point, nothing reflows). On release
+ * it settles on the nearest column count: the photo under the fingers keeps its place on
+ * screen, and the new grid starts at the same visual size and eases to its natural size.
  */
-@Composable
-private fun Modifier.pinchToChangeColumns(columns: Int, onChange: (Int) -> Unit): Modifier {
-    // Read through State so a column change doesn't restart the gesture mid-pinch.
-    val latest by rememberUpdatedState(columns)
-    return pointerInput(Unit) {
-        awaitEachGesture {
-            awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-            var zoom = 1f
-            var current = latest
-            do {
-                val event = awaitPointerEvent(PointerEventPass.Initial)
-                if (event.changes.count { it.pressed } > 1) {
-                    zoom *= event.calculateZoom()
-                    val next = when {
-                        zoom > 1.4f -> current - 1
-                        zoom < 0.72f -> current + 1
-                        else -> current
-                    }.coerceIn(1, 7)
-                    if (next != current || zoom !in 0.72f..1.4f) zoom = 1f
-                    if (next != current) {
-                        current = next
-                        onChange(next)
-                    }
-                    event.changes.forEach { it.consume() }
-                }
-            } while (event.changes.any { it.pressed })
+class GridZoom(
+    private val grid: LazyGridState,
+    private val scope: CoroutineScope,
+) {
+    var columns = 3 // kept in sync from composition; only read in gesture code
+    var onColumns: (Int) -> Unit = {}
+    /** Visual scale applied to the grid; 1 when at rest. */
+    var scale by mutableFloatStateOf(1f)
+        private set
+    /** Pinch point in the grid's own (unscaled) coordinates. */
+    var pivot by mutableStateOf(Offset.Zero)
+        private set
+    private var settle: Job? = null
+
+    /** True while folder rows / header are on screen above the photos. */
+    private var pinnedToPhotoTop = false
+
+    fun onPinch(centroid: Offset, factor: Float) {
+        settle?.cancel()
+        if (scale == 1f) {
+            // If folders or the header are visible, grow and shrink the photos from the top of the
+            // photo area so they never slide over the folder rows.
+            val info = grid.layoutInfo
+            val top = -info.viewportStartOffset
+            val firstPhoto = info.visibleItemsInfo.firstOrNull { it.isPhoto }
+            pinnedToPhotoTop = firstPhoto != null && info.visibleItemsInfo.any { !it.isPhoto }
+            pivot = if (pinnedToPhotoTop) Offset(centroid.x, (firstPhoto!!.offset.y + top).toFloat()) else centroid
+        }
+        // A little give beyond the smallest/largest grid, so the ends feel soft rather than stuck.
+        scale = (scale * factor).coerceIn(columns / 7f * 0.85f, columns / 1f * 1.15f)
+        // While pinching, use the densest grid that still covers the screen at this size
+        // (drawn at scale >= 1), so there's never an empty margin under the fingers.
+        switchTo(ceil(columns / scale - 0.001f).toInt())
+    }
+
+    /** Releasing settles on the nearest grid size and eases back to its natural size. */
+    fun onPinchEnd() {
+        switchTo((columns / scale).roundToInt())
+        animateScaleTo(1f)
+    }
+
+    /**
+     * Switches to [wanted] columns without any visible jump: the new grid is drawn at the
+     * scale that makes it look exactly like the current one, around the same pinch point.
+     */
+    private fun switchTo(wanted: Int) {
+        val s = scale
+        val target = wanted.coerceIn(1, 7)
+        if (target == columns) return
+        // Anchor: the photo under the fingers, or else the nearest one.
+        val info = grid.layoutInfo
+        val top = -info.viewportStartOffset // container y of item offset 0 (content padding)
+        val photos = info.visibleItemsInfo.filter { it.isPhoto }
+        val anchor = photos.minByOrNull { item ->
+            val cx = item.offset.x + item.size.width / 2f
+            val cy = item.offset.y + top + item.size.height / 2f
+            (cx - pivot.x).let { it * it } + (cy - pivot.y).let { it * it }
+        }
+        val f = columns.toFloat() / target // how much bigger each cell gets
+        val s2 = s / f // the new grid drawn at this scale looks the same size as now
+        if (anchor != null && !pinnedToPhotoTop) {
+            // Where the anchor's top edge is on screen now, and where its new (unscaled) top must be
+            // so that, drawn at s2 around the same pivot, it lands on the same spot.
+            val y = anchor.offset.y + top
+            val visual = pivot.y + (y - pivot.y) * s
+            val newY = pivot.y + (visual - pivot.y) / s2
+            grid.requestScrollToItem(anchor.index, -(newY - top).roundToInt())
+        }
+        // Column count, scroll position and scale all take effect in the same frame.
+        columns = target
+        onColumns(target)
+        scale = s2
+    }
+
+    /**
+     * Draws one photo as if the whole photo grid were scaled around [pivot]: scaled in place
+     * and moved away from (or towards) the pinch point. Folder rows and the header are not touched.
+     */
+    fun transformPhoto(key: String, layer: GraphicsLayerScope) {
+        val s = scale
+        if (s == 1f) return
+        val info = grid.layoutInfo
+        val item = info.visibleItemsInfo.firstOrNull { it.key == key } ?: return
+        val top = -info.viewportStartOffset
+        val cx = item.offset.x + item.size.width / 2f
+        val cy = item.offset.y + top + item.size.height / 2f
+        layer.scaleX = s
+        layer.scaleY = s
+        layer.translationX = (cx - pivot.x) * (s - 1f)
+        layer.translationY = (cy - pivot.y) * (s - 1f)
+    }
+
+    private fun animateScaleTo(to: Float) {
+        settle?.cancel()
+        settle = scope.launch {
+            animate(scale, to, animationSpec = spring(dampingRatio = 0.9f, stiffness = 380f)) { v, _ -> scale = v }
         }
     }
 }
+
+@Composable
+fun rememberGridZoom(grid: LazyGridState, columns: Int, onColumns: (Int) -> Unit): GridZoom {
+    val scope = rememberCoroutineScope()
+    val zoom = remember(grid) { GridZoom(grid, scope) }
+    zoom.columns = columns
+    zoom.onColumns = onColumns
+    return zoom
+}
+
+/**
+ * Applies [zoom]: watches two-finger gestures in the Initial pass (so the grid neither
+ * scrolls nor opens a photo while pinching); the photos themselves apply the scale.
+ * One-finger scrolling and taps are left alone.
+ */
+private fun Modifier.gridZoom(zoom: GridZoom): Modifier =
+    pointerInput(zoom) {
+        awaitEachGesture {
+            awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            var pinching = false
+            do {
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+                val fingers = event.changes.count { it.pressed }
+                if (fingers > 1) {
+                    pinching = true
+                    zoom.onPinch(event.calculateCentroid(useCurrent = true), event.calculateZoom())
+                    event.changes.forEach { it.consume() }
+                } else if (pinching) {
+                    // Lifting one finger ends the pinch; don't let the other one start a scroll.
+                    event.changes.forEach { it.consume() }
+                }
+            } while (event.changes.any { it.pressed })
+            if (pinching) zoom.onPinchEnd()
+        }
+    }
+
+private val LazyGridItemInfo.isPhoto get() = (key as? String)?.startsWith("f:") == true

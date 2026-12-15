@@ -117,7 +117,7 @@ object HardwareShutter {
 
 private enum class Mode { PHOTO, VIDEO }
 
-private val Accent = Color(0xFFFFC400)
+private val Accent = Color(0xFFEE9C7A) // light clay: readable on the black camera UI
 private val RecordRed = Color(0xFFE53935)
 
 @Composable
