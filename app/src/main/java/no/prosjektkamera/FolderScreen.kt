@@ -26,7 +26,7 @@ import androidx.compose.ui.graphics.GraphicsLayerScope
 import kotlin.math.ceil
 import kotlin.math.abs
 import androidx.compose.foundation.gestures.calculateCentroidSize
-import kotlin.math.pow
+import kotlin.math.ln
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.CoroutineScope
@@ -803,10 +803,11 @@ class GridZoom(
             pinnedToPhotoTop = firstPhoto != null && info.visibleItemsInfo.any { !it.isPhoto }
             pivot = if (pinnedToPhotoTop) Offset(centroid.x, (firstPhoto!!.offset.y + top).toFloat()) else centroid
         }
-        // A little give beyond the smallest/largest grid, so the ends feel soft rather than stuck.
-        // Damped: the grid follows the fingers at about half their movement, so it takes a
-        // deliberate pinch to change size.
-        scale = (scale * factor.pow(PINCH_DAMPING)).coerceIn(columns / 7f * 0.85f, columns / 1f * 1.15f)
+        // Same finger movement for every step, whatever the photo size: the pinch moves a
+        // fractional column count by one per STEP_SPREAD ratio of finger spread (spreading
+        // = fewer columns). A little give past 1 and 7 so the ends feel soft, not stuck.
+        val visual = (columns / scale - ln(factor) / ln(STEP_SPREAD)).coerceIn(1f / 1.15f, 7f / 0.85f)
+        scale = columns / visual
         // While pinching, use the densest grid that still covers the screen at this size
         // (drawn at scale >= 1), so there's never an empty margin under the fingers.
         // Small hysteresis, so a barely-there pinch doesn't flip to the next grid and back.
@@ -927,8 +928,8 @@ private fun Modifier.gridZoom(zoom: GridZoom): Modifier =
         }
     }
 
-/** Grid scale follows finger spread to this power (1 = exactly with the fingers). */
-private const val PINCH_DAMPING = 0.55f
+/** How many times further apart (or closer) the fingers must get for one full grid step. */
+private const val STEP_SPREAD = 1.55f
 /** How far (in columns) the grid may shrink below its size before stepping to a denser one. */
 private const val LIVE_SWITCH_SLACK = 0.12f
 /** 0.77 means a release must be ~65 % of the way to the next size to switch (0.5 / 0.77). */
