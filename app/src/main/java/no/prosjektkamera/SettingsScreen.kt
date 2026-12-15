@@ -158,6 +158,7 @@ fun SettingsScreen(store: PhotoStore, onClose: () -> Unit) {
                 headlineContent = { Text(stringResource(R.string.app_name)) },
                 supportingContent = { Text(stringResource(R.string.version, appVersion ?: "")) },
             )
+            UpdateSettingsRow()
         }
     }
 }
@@ -220,6 +221,45 @@ private fun Choices(title: String, subtitle: String?, options: List<Pair<String,
                     }
                 }
             }
+        },
+    )
+}
+
+/** "Check for updates" under About, with the same download card as the banner. */
+@Composable
+private fun UpdateSettingsRow() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val state = Updater.state.value
+    val release = when (state) {
+        is Updater.State.Available -> state.release
+        is Updater.State.Downloading -> state.release
+        is Updater.State.Failed -> state.release
+        else -> null
+    }
+    if (release != null) {
+        UpdateCard(state, release, onUpdate = { scope.launch { Updater.install(context, release) } }, onLater = null)
+        return
+    }
+    ListItem(
+        headlineContent = { Text(stringResource(R.string.update_check)) },
+        supportingContent = {
+            Text(
+                stringResource(
+                    when (state) {
+                        Updater.State.Checking -> R.string.update_checking
+                        Updater.State.UpToDate -> R.string.update_up_to_date
+                        is Updater.State.Failed -> R.string.update_check_failed
+                        else -> R.string.update_check_desc
+                    }
+                )
+            )
+        },
+        trailingContent = {
+            TextButton(
+                enabled = state != Updater.State.Checking,
+                onClick = { scope.launch { Updater.check(context, manual = true) } },
+            ) { Text(stringResource(R.string.update_check_button)) }
         },
     )
 }

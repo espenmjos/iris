@@ -231,4 +231,17 @@
         <item quantity="other">Exported %d files</item>
     </plurals>
     <string name="export_inside_onsite">Choose a folder outside Onsite\'s own storage folder</string>
+    <string name="update_available">Onsite %1$s is ready</string>
+    <string name="update_now">Update</string>
+    <string name="update_later">Later</string>
+    <string name="update_retry">Try again</string>
+    <string name="update_downloading">Downloading…</string>
+    <string name="update_failed">The update failed. Check your connection and try again.</string>
+    <string name="update_allow_install">Allow Onsite to install apps, then go back to continue</string>
+    <string name="update_check">Updates</string>
+    <string name="update_check_desc">New versions are downloaded from GitHub</string>
+    <string name="update_check_button">Check now</string>
+    <string name="update_checking">Checking…</string>
+    <string name="update_up_to_date">You have the latest version</string>
+    <string name="update_check_failed">Couldn\'t reach GitHub. Check your connection.</string>
 </resources>

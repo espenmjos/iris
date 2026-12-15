@@ -40,7 +40,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.lifecycleScope
 import coil.Coil
+import kotlinx.coroutines.launch
 import coil.ImageLoader
 import coil.decode.VideoFrameDecoder
 
@@ -52,6 +54,11 @@ class MainActivity : ComponentActivity() {
             return true
         }
         return super.onKeyDown(keyCode, event)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        lifecycleScope.launch { Updater.onResume(this@MainActivity) }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -69,6 +76,7 @@ class MainActivity : ComponentActivity() {
                     return@OnsiteTheme
                 }
                 LaunchedEffect(Unit) { withContext(Dispatchers.IO) { store.onStart() } }
+                LaunchedEffect(Unit) { Updater.check(this@MainActivity) }
 
                 // Navigation is a small hand-rolled back stack: current folder
                 // (relative path) plus an optional overlay screen.

@@ -309,6 +309,7 @@ fun FolderScreen(
                     }
                 },
             )
+            if (isRoot && !selecting) UpdateBanner()
           }
         },
         floatingActionButton = {
