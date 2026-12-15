@@ -57,6 +57,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import kotlin.math.abs
+import androidx.compose.foundation.gestures.calculateCentroid
+import androidx.compose.ui.geometry.isUnspecified
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.layout.ContentScale
@@ -247,24 +253,60 @@ private fun BottomAction(icon: ImageVector, label: String, onClick: () -> Unit) 
 private fun ZoomableImage(uri: Uri, name: String, onTap: () -> Unit) {
     var scale by remember { mutableFloatStateOf(1f) }
     var offset by remember { mutableStateOf(Offset.Zero) }
+    var box by remember { mutableStateOf(IntSize.Zero) }
+    // Size of the picture itself (ContentScale.Fit), so panning stops at its edges, not the screen's.
+    var picture by remember { mutableStateOf(Size.Unspecified) }
+
+    fun fitted(): Size {
+        val w = box.width.toFloat(); val h = box.height.toFloat()
+        if (picture.isUnspecified || picture.width <= 0f || picture.height <= 0f) return Size(w, h)
+        val k = minOf(w / picture.width, h / picture.height)
+        return Size(picture.width * k, picture.height * k)
+    }
+
+    /** Keeps the zoomed picture covering the screen where it can (no panning into empty space). */
+    fun clamp(o: Offset, s: Float): Offset {
+        val f = fitted()
+        val maxX = ((f.width * s - box.width) / 2f).coerceAtLeast(0f)
+        val maxY = ((f.height * s - box.height) / 2f).coerceAtLeast(0f)
+        return Offset(o.x.coerceIn(-maxX, maxX), o.y.coerceIn(-maxY, maxY))
+    }
+
+    /** Zooms to [newScale] keeping the picture point under [focus] (screen position) in place. */
+    fun zoomAround(focus: Offset, newScale: Float) {
+        val center = Offset(box.width / 2f, box.height / 2f)
+        val z = newScale / scale
+        scale = newScale
+        offset = if (newScale <= 1f) Offset.Zero else clamp(focus - center - (focus - center - offset) * z, newScale)
+    }
+
     Box(
         Modifier.fillMaxSize()
+            .onSizeChanged { box = it }
             .pointerInput(Unit) {
-                detectTapGestures(onTap = { onTap() }, onDoubleTap = {
-                    if (scale > 1f) { scale = 1f; offset = Offset.Zero } else scale = 2.5f
+                detectTapGestures(onTap = { onTap() }, onDoubleTap = { at ->
+                    if (scale > 1f) { scale = 1f; offset = Offset.Zero } else zoomAround(at, 2.5f)
                 })
             }
             .pointerInput(Unit) {
                 // Only consume gestures while zoomed or pinching, so the pager can still swipe.
+                // When zoomed and the picture's edge is reached, a sideways swipe goes on to the pager.
                 awaitEachGesture {
                     awaitFirstDown(requireUnconsumed = false)
                     do {
                         val event = awaitPointerEvent()
                         val pinching = event.changes.count { it.pressed } > 1
-                        if (pinching || scale > 1f) {
-                            scale = (scale * event.calculateZoom()).coerceIn(1f, 6f)
-                            offset = if (scale == 1f) Offset.Zero else offset + event.calculatePan()
+                        if (pinching) {
+                            val newScale = (scale * event.calculateZoom()).coerceIn(1f, 6f)
+                            zoomAround(event.calculateCentroid(useCurrent = true), newScale)
+                            offset = clamp(offset + event.calculatePan(), scale)
                             event.changes.forEach { if (it.positionChanged()) it.consume() }
+                        } else if (scale > 1f) {
+                            val pan = event.calculatePan()
+                            val next = clamp(offset + pan, scale)
+                            val stuckSideways = abs(pan.x) > abs(pan.y) && next.x == offset.x
+                            offset = next
+                            if (!stuckSideways) event.changes.forEach { if (it.positionChanged()) it.consume() }
                         }
                     } while (event.changes.any { it.pressed })
                 }
@@ -274,6 +316,7 @@ private fun ZoomableImage(uri: Uri, name: String, onTap: () -> Unit) {
             model = uri,
             contentDescription = name,
             contentScale = ContentScale.Fit,
+            onSuccess = { picture = it.painter.intrinsicSize },
             modifier = Modifier.fillMaxSize().graphicsLayer {
                 scaleX = scale; scaleY = scale
                 translationX = offset.x; translationY = offset.y

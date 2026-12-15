@@ -19,6 +19,8 @@ class AppSettings private constructor(context: Context) {
 
     // Projects
     var sortByRecent by pref("sortByRecent", false)
+    // Photos per row in a folder, changed by pinching the grid; 0 = automatic from screen width
+    var gridColumns by pref("gridColumns", 0)
 
     // Camera
     var cameraMode by pref("cameraMode", "PHOTO")

@@ -21,6 +21,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.foundation.gestures.calculateZoom
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
@@ -340,10 +347,13 @@ fun FolderScreen(
             }
             return@Scaffold
         }
+        // Pinch the grid to show fewer, bigger photos (spread) or more, smaller ones (pinch).
+        val autoColumns = ((LocalConfiguration.current.screenWidthDp - 4) / 114).coerceIn(1, 7)
+        val columns = settings.gridColumns.takeIf { it > 0 } ?: autoColumns
         LazyVerticalGrid(
-            columns = GridCells.Adaptive(110.dp),
+            columns = GridCells.Fixed(columns),
             state = gridState,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().pinchToChangeColumns(columns) { settings.gridColumns = it },
             contentPadding = PaddingValues(
                 top = padding.calculateTopPadding() + 4.dp,
                 bottom = padding.calculateBottomPadding() + 96.dp,
@@ -386,6 +396,7 @@ fun FolderScreen(
                 val isSel = photo in selected
                 Box(
                     Modifier
+                        .animateItem()
                         .aspectRatio(1f)
                         .background(MaterialTheme.colorScheme.surfaceVariant)
                         .then(if (isSel) Modifier.border(3.dp, MaterialTheme.colorScheme.primary) else Modifier)
@@ -725,4 +736,39 @@ fun ConfirmDialog(title: String, text: String, onDismiss: () -> Unit, onConfirm:
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
+}
+
+/**
+ * Two-finger pinch on the folder grid: spreading the fingers shows fewer columns,
+ * pinching shows more. Watches in the Initial pass and consumes two-finger moves,
+ * so the grid doesn't scroll and photos don't open while pinching. One finger is left alone.
+ */
+@Composable
+private fun Modifier.pinchToChangeColumns(columns: Int, onChange: (Int) -> Unit): Modifier {
+    // Read through State so a column change doesn't restart the gesture mid-pinch.
+    val latest by rememberUpdatedState(columns)
+    return pointerInput(Unit) {
+        awaitEachGesture {
+            awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            var zoom = 1f
+            var current = latest
+            do {
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+                if (event.changes.count { it.pressed } > 1) {
+                    zoom *= event.calculateZoom()
+                    val next = when {
+                        zoom > 1.4f -> current - 1
+                        zoom < 0.72f -> current + 1
+                        else -> current
+                    }.coerceIn(1, 7)
+                    if (next != current || zoom !in 0.72f..1.4f) zoom = 1f
+                    if (next != current) {
+                        current = next
+                        onChange(next)
+                    }
+                    event.changes.forEach { it.consume() }
+                }
+            } while (event.changes.any { it.pressed })
+        }
+    }
 }
